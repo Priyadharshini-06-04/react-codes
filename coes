@@ -1,0 +1,355 @@
+REACT TO DO LIST:
+import React, { useState } from "react";
+
+function App() {
+  const [tasks, setTasks] = useState([]);
+  const [input, setInput] = useState("");
+
+  const addTask = () => {
+    if (!input.trim()) return;
+    setTasks([...tasks, { id: Date.now(), text: input, done: false }]);
+    setInput("");
+  };
+
+  const toggleTask = (id) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  };
+
+  const deleteTask = (id) => {
+    setTasks(tasks.filter(t => t.id !== id));
+  };
+
+  return (
+    <div>
+      <h2>To-Do List</h2>
+      <input value={input} onChange={e => setInput(e.target.value)} />
+      <button onClick={addTask}>Add</button>
+      {tasks.map(t => (
+        <div key={t.id}>
+          <span
+            onClick={() => toggleTask(t.id)}
+            style={{ textDecoration: t.done ? "line-through" : "none" }}
+          >
+            {t.text}
+          </span>
+          <button onClick={() => deleteTask(t.id)}>❌</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+export default App;
+
+
+REACT CALCULATOR
+import React, { useState } from "react";
+
+function App() {
+  const [input, setInput] = useState("");
+
+  const handleClick = (val) => setInput(input + val);
+  const clear = () => setInput("");
+  const calculate = () => {
+    try {
+      setInput(eval(input).toString());
+    } catch {
+      setInput("Error");
+    }
+  };
+
+  return (
+    <div>
+      <h2>Calculator</h2>
+      <input value={input} readOnly />
+      <div>
+        {"123+456-789*0/.".split("").map((ch) => (
+          <button key={ch} onClick={() => handleClick(ch)}>{ch}</button>
+        ))}
+        <button onClick={clear}>C</button>
+        <button onClick={calculate}>=</button>
+      </div>
+    </div>
+  );
+}
+export default App;
+
+
+
+QUIZ APP
+import React, { useState } from "react";
+
+const quiz = [
+  { q: "2+2?", options: ["3", "4", "5"], ans: "4" },
+  { q: "Capital of India?", options: ["Delhi", "Mumbai"], ans: "Delhi" }
+];
+
+function App() {
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState(0);
+
+  const handleAnswer = (opt) => {
+    if (opt === quiz[step].ans) setScore(score + 1);
+    setStep(step + 1);
+  };
+
+  return (
+    <div>
+      {step < quiz.length ? (
+        <div>
+          <h3>{quiz[step].q}</h3>
+          {quiz[step].options.map((o) => (
+            <button key={o} onClick={() => handleAnswer(o)}>{o}</button>
+          ))}
+        </div>
+      ) : (
+        <h2>Score: {score}/{quiz.length}</h2>
+      )}
+    </div>
+  );
+}
+export default App;
+
+
+NOTS APP
+import React, { useState } from "react";
+
+function App() {
+  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState([]);
+
+  const addNote = () => {
+    if (!note.trim()) return;
+    setNotes([...notes, note]);
+    setNote("");
+  };
+
+  return (
+    <div>
+      <h2>Notes</h2>
+      <textarea value={note} onChange={e => setNote(e.target.value)} />
+      <button onClick={addNote}>Add</button>
+      <ul>
+        {notes.map((n, i) => <li key={i}>{n}</li>)}
+      </ul>
+    </div>
+  );
+}
+export default App;
+
+
+TIMER
+import React, { useState, useEffect } from "react";
+
+function App() {
+  const [time, setTime] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    let interval;
+    if (running) {
+      interval = setInterval(() => setTime(t => t + 1), 1000);
+    }
+    return () => clearInterval(interval);
+  }, [running]);
+
+  return (
+    <div>
+      <h2>Timer: {time}s</h2>
+      <button onClick={() => setRunning(true)}>Start</button>
+      <button onClick={() => setRunning(false)}>Stop</button>
+      <button onClick={() => setTime(0)}>Reset</button>
+    </div>
+  );
+}
+export default App;
+
+
+
+EXPENSE TRACKER
+import React, { useState } from "react";
+
+function App() {
+  const [expenses, setExpenses] = useState([]);
+  const [text, setText] = useState("");
+  const [amount, setAmount] = useState("");
+
+  const addExpense = () => {
+    if (!text || !amount) return;
+    setExpenses([...expenses, { text, amount: parseFloat(amount) }]);
+    setText("");
+    setAmount("");
+  };
+
+  return (
+    <div>
+      <h2>Expense Tracker</h2>
+      <input placeholder="Item" value={text} onChange={e => setText(e.target.value)} />
+      <input placeholder="Amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} />
+      <button onClick={addExpense}>Add</button>
+      <ul>
+        {expenses.map((e, i) => <li key={i}>{e.text} - ${e.amount}</li>)}
+      </ul>
+      <h3>Total: ${expenses.reduce((s, e) => s + e.amount, 0)}</h3>
+    </div>
+  );
+}
+export default App;
+
+
+CONTACT BOOK
+import React, { useState } from "react";
+
+function App() {
+  const [contacts, setContacts] = useState([]);
+  const [name, setName] = useState("");
+  const [search, setSearch] = useState("");
+
+  const addContact = () => {
+    if (!name) return;
+    setContacts([...contacts, name]);
+    setName("");
+  };
+
+  const filtered = contacts.filter(c => c.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div>
+      <h2>Contact Book</h2>
+      <input placeholder="Add contact" value={name} onChange={e => setName(e.target.value)} />
+      <button onClick={addContact}>Add</button>
+      <input placeholder="Search" value={search} onChange={e => setSearch(e.target.value)} />
+      <ul>
+        {filtered.map((c, i) => <li key={i}>{c}</li>)}
+      </ul>
+    </div>
+  );
+}
+export default App;
+
+
+
+BMI CALCULATOR
+import React, { useState } from "react";
+
+function App() {
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [bmi, setBmi] = useState(null);
+
+  const calculate = () => {
+    if (!weight || !height) return;
+    const h = height / 100;
+    setBmi((weight / (h * h)).toFixed(2));
+  };
+
+  return (
+    <div>
+      <h2>BMI Calculator</h2>
+      <input placeholder="Weight (kg)" value={weight} onChange={e => setWeight(e.target.value)} />
+      <input placeholder="Height (cm)" value={height} onChange={e => setHeight(e.target.value)} />
+      <button onClick={calculate}>Calculate</button>
+      {bmi && <h3>BMI: {bmi}</h3>}
+    </div>
+  );
+}
+export default App;
+
+
+NEWS APP
+import React, { useState, useEffect } from "react";
+
+function App() {
+  const [articles, setArticles] = useState([]);
+
+  useEffect(() => {
+    setArticles([
+      { title: "Breaking News 1", body: "Some details..." },
+      { title: "Breaking News 2", body: "More details..." }
+    ]);
+  }, []);
+
+  return (
+    <div>
+      <h2>News Feed</h2>
+      {articles.map((a, i) => (
+        <div key={i}>
+          <h3>{a.title}</h3>
+          <p>{a.body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+export default App;
+
+
+
+DICTIONARY
+import React, { useState } from "react";
+
+function App() {
+  const [word, setWord] = useState("");
+  const [meaning, setMeaning] = useState("");
+
+  const search = () => {
+    if (word.toLowerCase() === "react") setMeaning("A JavaScript library for building UIs");
+    else setMeaning("No definition found");
+  };
+
+  return (
+    <div>
+      <h2>Dictionary</h2>
+      <input value={word} onChange={e => setWord(e.target.value)} />
+      <button onClick={search}>Search</button>
+      <p>{meaning}</p>
+    </div>
+  );
+}
+export default App;
+
+
+
+CURRENCY CONVERTER
+import React, { useState } from "react";
+
+export default function CurrencyConverter() {
+  const [amount, setAmount] = useState(1);
+  const [rate] = useState(83); // Example: 1 USD = 83 INR
+  const [result, setResult] = useState(null);
+
+  const convert = () => setResult(amount * rate);
+
+  return (
+    <div>
+      <h2>Currency Converter (USD → INR)</h2>
+      <input type="number" value={amount} onChange={e => setAmount(e.target.value)} />
+      <button onClick={convert}>Convert</button>
+      {result && <p>{amount} USD = {result} INR</p>}
+    </div>
+  );
+}
+
+
+RECIPE FINDER
+import React, { useState } from "react";
+
+export default function RecipeFinder() {
+  const [query, setQuery] = useState("");
+  const [recipes, setRecipes] = useState([]);
+
+  const search = () => {
+    const dummy = ["Pasta", "Pizza", "Salad"].filter(r =>
+      r.toLowerCase().includes(query.toLowerCase())
+    );
+    setRecipes(dummy);
+  };
+
+  return (
+    <div>
+      <h2>Recipe Finder</h2>
+      <input value={query} onChange={e => setQuery(e.target.value)} />
+      <button onClick={search}>Search</button>
+      <ul>{recipes.map((r, i) => <li key={i}>{r}</li>)}</ul>
+    </div>
+  );
+}
